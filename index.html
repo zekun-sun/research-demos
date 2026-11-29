@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zekun Sun · Research demos</title>
+  <style>
+    body { font-family: Helvetica, Arial, sans-serif; max-width: 760px; margin: 48px auto; padding: 0 20px; color: #111; line-height: 1.5; }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #555; margin-top: 0; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+    .card h2 { margin: 0 0 6px; font-size: 20px; }
+    .card p { margin: 6px 0; }
+    .tags { font-size: 13px; color: #1f3a5f; }
+    a.btn { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 4px; background: #1f3a5f; color: #fff; text-decoration: none; font-weight: bold; }
+    footer { margin-top: 40px; font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Research demos</h1>
+  <p class="sub">Zekun Sun, Ph.D. · Cognitive scientist ·
+    <a href="https://zekun-sun.github.io/">zekun-sun.github.io</a></p>
+
+  <p>Shortened versions of browser-based experiments I built and ran with
+     thousands of online participants, plus the data-quality pipeline I use
+     before analysis. The demos run entirely in your browser and do not
+     collect or send any data.</p>
+
+  <div class="card">
+    <h2>Symbol copying task</h2>
+    <p>Watch a novel symbol being written, then copy it with your mouse or trackpad.
+       Records hand-movement trajectories with millisecond timestamps and scores
+       each copy against the target with Procrustes shape analysis.</p>
+    <p class="tags">JavaScript · Canvas · Pointer Lock API · movement data · Procrustes analysis</p>
+    <a class="btn" href="drawing-task/">Try it</a>
+  </div>
+
+  <div class="card">
+    <h2>Shape description task</h2>
+    <p>Describe novel shapes out loud. Records audio in the browser, logs the
+       timing of each step, and flags silent or too-short recordings.</p>
+    <p class="tags">JavaScript · MediaRecorder · Web Audio API · speech data</p>
+    <a class="btn" href="speech-task/">Try it (needs a microphone)</a>
+  </div>
+
+  <div class="card">
+    <h2>Data-quality pipeline (R)</h2>
+    <p>Validates raw data, applies predefined participant- and trial-level
+       exclusion criteria, and logs every step, run here on simulated data.</p>
+    <p class="tags">R · dplyr · ggplot2 · R Markdown · audit trail</p>
+    <a class="btn" href="data-quality/report.html">View report</a>
+  </div>
+
+  <footer>Source code: see the repository README.</footer>
+</body>
+</html>

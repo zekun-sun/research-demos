@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shape description task (demo)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <section id="screen-welcome" class="screen active">
+    <h1>Describe Shapes</h1>
+    <p class="notice">
+      <strong>Portfolio demo.</strong> A shortened version of an online
+      experiment in which participants described novel shapes out loud.
+      <strong>Your recordings never leave your browser</strong>: at the end you
+      can play them back and download the trial data.
+    </p>
+    <p>You will need a microphone. Chrome, Edge, Firefox and Safari are supported.</p>
+    <button id="btn-mic" class="btn">Test my microphone</button>
+  </section>
+
+  <!-- Microphone check (replaces the separate testing page of the original study) -->
+  <section id="screen-mic" class="screen">
+    <h2>Microphone check</h2>
+    <p>Say a few words. The bar should move when you speak.</p>
+    <div class="meter"><div id="meter-level"></div></div>
+    <p id="mic-status" class="hint">Waiting for microphone permission…</p>
+    <button id="btn-mic-ok" class="btn" disabled>It works, continue</button>
+  </section>
+
+  <section id="screen-instructions" class="screen">
+    <h2>Instructions</h2>
+    <div class="instr-text">
+      <p>On each trial you'll see an unfamiliar shape. Describe it out loud so that
+         another person could <strong>draw something similar from your description</strong>.</p>
+      <p>Press <strong>Record</strong> when you're ready, speak, then press
+         <strong>Stop</strong>. You can listen back and re-record before you
+         <strong>Accept</strong> and move on.</p>
+      <p>Keep each description under 1 minute, and speak loudly and clearly:
+         in the study, recordings were transcribed with speech-to-text software.</p>
+    </div>
+    <button id="btn-begin" class="btn">Start</button>
+  </section>
+
+  <section id="screen-task" class="screen">
+    <div class="progress"><div id="progress-bar"></div></div>
+    <p class="task-title">Describe this shape so someone could draw it</p>
+    <canvas id="shape" width="420" height="320"></canvas>
+    <div class="controls">
+      <button id="btn-record" class="btn">Record</button>
+      <button id="btn-stop" class="btn" disabled>Stop</button>
+    </div>
+    <p id="rec-status" class="hint">&nbsp;</p>
+    <audio id="playback" controls hidden></audio>
+    <div class="controls">
+      <button id="btn-accept" class="btn primary" hidden>Accept &amp; next shape</button>
+    </div>
+  </section>
+
+  <section id="screen-results" class="screen">
+    <h2>Done! Here is the data this task records</h2>
+    <p>Each row is one trial. Timing and audio-quality flags are computed in the browser.</p>
+    <table id="results-table"></table>
+    <button id="btn-download" class="btn">Download trial data (JSON)</button>
+    <p class="hint"><a href="../">Back to all demos</a></p>
+  </section>
+
+  <script src="speech-task.js"></script>
+</body>
+</html>

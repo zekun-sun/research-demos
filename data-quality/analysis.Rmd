@@ -1,0 +1,144 @@
+---
+title: "Data-quality pipeline: change-detection experiment"
+subtitle: "Run on simulated data (no real participants)"
+author: "Zekun Sun (analysis originally developed with Alon Hafri)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 7, fig.height = 4)
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+source("R/quality_checks.R")
+theme_set(theme_minimal(base_size = 13))
+```
+
+## Overview
+
+Participants saw a display of shapes, then judged whether a probe display had
+changed (**change** vs. **no_change**). Memory load (1 to 4 items), shape
+symmetry and shape complexity varied within participants.
+
+This report shows the data-quality steps that run **before** any analysis:
+
+1. **Validate** the data structure (required columns, value ranges, duplicates).
+2. **Flag participants** using criteria fixed in advance: low accuracy on the
+   easiest condition (load 1), or too many implausibly fast responses.
+3. **Flag trials**: responses faster than 200 ms.
+4. **Log** every step, so the cleaned dataset can be traced back to the raw data.
+
+> The data here are **simulated** with `simulate_data.R`. A few participants
+> were deliberately generated as fast clickers or low-accuracy responders, so
+> the checks have something to catch.
+
+## Load data
+
+```{r load}
+raw <- read.csv("data/simulated_raw_data.csv", stringsAsFactors = FALSE)
+glimpse(raw)
+```
+
+## Run the quality pipeline
+
+```{r pipeline}
+criteria <- default_criteria
+str(criteria[c("fast_rt_ms", "max_prop_fast", "min_accuracy")])
+
+result <- run_quality_pipeline(raw, criteria)
+write_quality_outputs(result, "output")
+```
+
+### Exclusion log
+
+```{r log}
+knitr::kable(result$log)
+```
+
+Fast trials removed from included participants:
+**`r round(100 * result$prop_trials_removed, 2)`%**.
+
+### Excluded participants
+
+```{r excluded}
+result$participants %>%
+  filter(exclude) %>%
+  mutate(mean_acc = round(mean_acc, 2), prop_fast = round(prop_fast, 2)) %>%
+  select(subjectID, mean_acc, median_rt, prop_fast, reason) %>%
+  knitr::kable()
+```
+
+### Where the cutoffs fall
+
+Each point is one participant, measured on the load-1 check trials. Dashed
+lines mark the exclusion criteria.
+
+```{r cutoff-plot}
+ggplot(result$participants, aes(prop_fast, mean_acc, colour = exclude)) +
+  geom_vline(xintercept = criteria$max_prop_fast, linetype = "dashed") +
+  geom_hline(yintercept = criteria$min_accuracy, linetype = "dashed") +
+  geom_point(size = 2.5, alpha = 0.8) +
+  scale_colour_manual(values = c(`FALSE` = "grey40", `TRUE` = "#D55E00"),
+                      labels = c("Kept", "Excluded"), name = NULL) +
+  labs(x = "Proportion of responses < 200 ms",
+       y = "Accuracy on load-1 trials")
+```
+
+### Response times after cleaning
+
+```{r rt-hist}
+ggplot(result$clean %>% filter(rt < 5000), aes(rt)) +
+  geom_histogram(binwidth = 50, fill = "grey60", colour = "white") +
+  labs(x = "Response time (ms)", y = "Trials")
+```
+
+## Analysis on the cleaned data
+
+### Working-memory capacity (Pashler's *k*)
+
+```{r capacity}
+k_cells <- pashler_k(result$clean)
+
+k_subj <- k_cells %>%
+  group_by(subjectID, shapeType, complexity) %>%
+  summarise(k = mean(k), .groups = "drop") %>%
+  mutate(complexity = factor(complexity))
+
+k_summary <- within_subject_se(k_subj, k, subjectID,
+                               within = c("shapeType", "complexity"))
+
+ggplot(k_summary, aes(complexity, mean, colour = shapeType, group = shapeType)) +
+  geom_line(linewidth = 1) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.05) +
+  geom_point(size = 3, shape = 21, fill = "white") +
+  labs(x = "Complexity level", y = "Capacity (Pashler's k)",
+       colour = "Shape type",
+       caption = "Error bars: within-subject SE (Morey, 2008)")
+```
+
+### Repeated-measures ANOVA
+
+```{r anova}
+k_subj <- k_subj %>% mutate(subjectID = factor(subjectID),
+                            shapeType = factor(shapeType))
+summary(aov(k ~ shapeType * complexity +
+              Error(subjectID / (shapeType * complexity)), data = k_subj))
+```
+
+## Output files
+
+The pipeline writes three files to `output/`:
+
+| File | Contents |
+|---|---|
+| `clean_data.csv` | Trials kept for analysis |
+| `participant_flags.csv` | Every participant's check values and exclusion decision |
+| `exclusion_log.csv` | Participant and trial counts at each step |

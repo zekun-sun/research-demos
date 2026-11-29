@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Symbol copying task (demo)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Demo notice (replaces the consent form used in the real study) -->
+  <section id="screen-welcome" class="screen active">
+    <h1>Copy Writing Symbols</h1>
+    <p class="notice">
+      <strong>Portfolio demo.</strong> This is a shortened version of an online
+      motor-learning experiment. No data leave your browser: at the end you can
+      look at and download your own movement data.
+    </p>
+    <p>Works best on a laptop or desktop with a mouse or trackpad.</p>
+    <button id="btn-start" class="btn">Start (enters full screen)</button>
+  </section>
+
+  <!-- Instructions -->
+  <section id="screen-instructions" class="screen">
+    <div class="instr">
+      <p>In this study, you will learn how to write a series of novel symbols.</p>
+      <p>On each trial, you'll first watch a demo of how to write a symbol.</p>
+      <p>Then you'll copy the symbol with your mouse or trackpad.</p>
+    </div>
+    <div class="instr">
+      <p>Each trial shows two boxes. The top box shows how to write the symbol;
+         the bottom box is where you copy it.</p>
+      <p>Click <strong>view demo</strong> to watch the symbol being written.</p>
+      <img class="img-small" src="img/instr1.jpg" alt="Two boxes: demo on top, copy below">
+    </div>
+    <div class="instr">
+      <p>Every symbol is written in a single, continuous movement.</p>
+      <p><strong>Copy it with one continuous movement too.</strong></p>
+      <img class="img-small" src="img/instr2.gif" alt="Animated demo of a symbol being written">
+    </div>
+    <div class="instr">
+      <p>When you're ready, click <strong>start to write</strong>. A green dot
+         shows where to start. Move your mouse (or finger on the trackpad) to copy the symbol.</p>
+      <img class="img-large" src="img/instr3.jpg" alt="Start-to-write button and green starting dot">
+    </div>
+    <div class="instr">
+      <p>When you finish, <strong>stop moving</strong> and press the
+         <kbd>Space</kbd> bar to go to the next symbol.</p>
+      <img class="img-small" src="img/instr4.jpg" alt="Finished copy">
+    </div>
+    <div class="instr">
+      <p>Your copies are scored on how closely they match the demo. Examples:</p>
+      <img class="img-large" src="img/examples.jpg" alt="Example scores for good and bad copies">
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-back" class="btn" hidden>Back</button>
+      <button id="btn-next" class="btn">Next</button>
+    </div>
+  </section>
+
+  <!-- Task -->
+  <section id="screen-task" class="screen">
+    <div class="progress"><div id="progress-bar"></div></div>
+    <div class="canvas-wrap">
+      <canvas id="canvas-demo" width="300" height="300"></canvas>
+      <button id="btn-demo" class="btn overlay">view demo</button>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="canvas-copy" width="300" height="300"></canvas>
+      <button id="btn-write" class="btn overlay" hidden>start to write</button>
+    </div>
+    <p id="task-hint" class="hint">When you finish writing, stop moving and press <kbd>Space</kbd>.</p>
+  </section>
+
+  <!-- Break -->
+  <section id="screen-break" class="screen">
+    <p>Great job so far. Take a short break.</p>
+    <button id="btn-continue" class="btn">Continue</button>
+  </section>
+
+  <!-- Results: shows the data that would have been saved -->
+  <section id="screen-results" class="screen">
+    <h2>Done! Here is the data this task records</h2>
+    <p>Each row is one trial. Data-quality flags are computed in the browser,
+       the same way they would be checked before analysis.</p>
+    <div id="results-gallery"></div>
+    <table id="results-table"></table>
+    <button id="btn-download" class="btn">Download data (JSON)</button>
+    <p class="hint"><a href="../">Back to all demos</a></p>
+  </section>
+
+  <script src="drawing-task.js"></script>
+</body>
+</html>
